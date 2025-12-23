@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сортировка строк методом вставок</title>
+    <style>
+        /* Стили для приложения */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            color: #333;
+        }
+        input, button {
+            margin: 5px;
+            padding: 10px;
+            font-size: 16px;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            background: #fff;
+            margin: 5px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+        .sorted {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>Программная реализация сортировки строк методом вставок</h1>
+        <p>Введите строки (каждая на новой строке или через запятую), нажмите "Добавить" и затем "Сортировать".</p>
+        <textarea v-model="inputStrings" placeholder="Введите строки, например: яблоко, банан, апельсин" rows="5" cols="50"></textarea><br>
+        <button @click="addStrings">Добавить строки</button>
+        <button @click="sortStrings">Сортировать методом вставок</button>
+        <button @click="clearList">Очистить список</button>
+        <h2>Исходный список:</h2>
+        <ul>
+            <li v-for="(str, index) in originalStrings" :key="index">{{ str }}</li>
+        </ul>
+        <h2 v-if="sortedStrings.length > 0" class="sorted">Отсортированный список:</h2>
+        <ul v-if="sortedStrings.length > 0">
+            <li v-for="(str, index) in sortedStrings" :key="index">{{ str }}</li>
+        </ul>
+    </div>
+
+    <!-- Подключение Vue.js через CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+    <script>
+        // Логика Vue.js
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    inputStrings: '', // Ввод пользователя
+                    originalStrings: [], // Исходный список строк
+                    sortedStrings: [] // Отсортированный список
+                };
+            },
+            methods: {
+                // Метод для добавления строк из textarea
+                addStrings() {
+                    if (this.inputStrings.trim()) {
+                        // Разделяем по запятым или переносам строк, убираем пробелы
+                        this.originalStrings = this.inputStrings.split(/[,|\n]/).map(s => s.trim()).filter(s => s);
+                        this.sortedStrings = []; // Очищаем отсортированный список
+                    }
+                },
+                // Метод сортировки вставками
+                sortStrings() {
+                    if (this.originalStrings.length === 0) return;
+                    // Копируем массив, чтобы не менять оригинал
+                    this.sortedStrings = [...this.originalStrings];
+                    // Алгоритм сортировки вставками
+                    for (let i = 1; i < this.sortedStrings.length; i++) {
+                        let key = this.sortedStrings[i];
+                        let j = i - 1;
+                        // Сравниваем строки лексикографически (по алфавиту)
+                        while (j >= 0 && this.sortedStrings[j].localeCompare(key) > 0) {
+                            this.sortedStrings[j + 1] = this.sortedStrings[j];
+                            j--;
+                        }
+                        this.sortedStrings[j + 1] = key;
+                    }
+                },
+                // Метод для очистки списка
+                clearList() {
+                    this.originalStrings = [];
+                    this.sortedStrings = [];
+                    this.inputStrings = '';
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
